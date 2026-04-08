@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    margin: 0;
+    font-family: sans-serif;
+    background: #f3f3f3;
+}
+
+/* MATCH CARD */
+.match-box {
+    background: white;
+    margin: 16px;
+    padding: 16px;
+    border-radius: 16px;
+    text-align: center;
+}
+
+.teams {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.team {
+    width: 40%;
+}
+
+.team img {
+    width: 60px;
+}
+
+.vs {
+    font-weight: bold;
+    color: red;
+}
+
+/* STADIUM IMAGE */
+.stadium-img img {
+    width: 100%;
+}
+
+/* DETAILS */
+.details {
+    background: white;
+    margin: 16px;
+    padding: 16px;
+    border-radius: 16px;
+    line-height: 1.8;
+}
+
+/* PRICE */
+.section-title {
+    margin: 16px;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.prices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 0 16px;
+}
+
+.price-btn {
+    flex: 1 1 45%;
+    padding: 14px;
+    background: #eee;
+    border-radius: 12px;
+    text-align: center;
+    font-weight: 500;
+}
+
+.price-btn.active {
+    background: #ff4d5a;
+    color: white;
+}
+
+/* SEAT */
+.seat-box {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.counter button {
+    padding: 10px 16px;
+    font-size: 18px;
+    background: #ff4d5a;
+    color: white;
+    border: none;
+    border-radius: 8px;
+}
+
+.counter span {
+    margin: 0 10px;
+    font-size: 18px;
+}
+
+.summary {
+    margin-top: 10px;
+}
+
+/* PROCEED */
+.proceed {
+    margin: 20px;
+    padding: 16px;
+    width: calc(100% - 40px);
+    background: linear-gradient(90deg, #ff4d5a, #ff6a3d);
+    border: none;
+    border-radius: 14px;
+    color: white;
+    font-size: 16px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- MATCH INFO -->
+<div class="match-box">
+    <div class="teams">
+        <div class="team">
+            <img src="{{ match.team1_logo }}">
+            <div>{{ match.team1 }}</div>
+        </div>
+
+        <div class="vs">VS<br>{{ match.date }}</div>
+
+        <div class="team">
+            <img src="{{ match.team2_logo }}">
+            <div>{{ match.team2 }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- STADIUM IMAGE -->
+<div class="stadium-img">
+    <img src="{{ match.stadium_image }}">
+</div>
+
+<!-- DETAILS -->
+<div class="details">
+    📅 Date: {{ match.date }} <br>
+    ⏰ Time: {{ match.time }} <br>
+    🏟 Stadium: {{ match.stadium }} <br>
+    📍 City: {{ match.city }}
+</div>
+
+<!-- PRICE -->
+<div class="section-title">Select Ticket Price</div>
+
+<div class="prices">
+    {% for stand in stands %}
+    <div class="price-btn" onclick="selectPrice({{ stand.price }}, this, '{{ stand.name }}')">
+        ₹{{ stand.price }} ({{ stand.name }})
+    </div>
+    {% endfor %}
+</div>
+
+<!-- SEAT -->
+<div class="section-title">Select Seats</div>
+
+<div class="seat-box">
+    <div class="counter">
+        <button onclick="changeSeat(-1)">-</button>
+        <span id="seat">1</span>
+        <button onclick="changeSeat(1)">+</button>
+    </div>
+
+    <div class="summary" id="summary">
+        Seats: 1 | Price: ₹0 | Total: ₹0
+    </div>
+</div>
+<div id="popup" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6);">
+
+    <div style="background:white; margin:50px 20px; padding:20px; border-radius:16px;">
+
+        <h3>Enter Details</h3>
+
+        <form method="POST" action="/save-booking">
+
+            <input type="hidden" name="match_id" value="{{ match.id }}">
+            <input type="hidden" name="stand" id="standInput">
+            <input type="hidden" name="price" id="priceInput">
+            <input type="hidden" name="seats" id="seatInput">
+
+            <div style="display:flex; flex-direction:column; gap:14px;">
+
+    <input name="name" placeholder="Full Name" required
+        style="padding:14px 16px; border-radius:12px; border:1px solid #e0e0e0;
+        font-size:14px; outline:none; background:#fafafa;
+        transition:0.2s;">
+
+    <input name="email" placeholder="Email Address" required
+        style="padding:14px 16px; border-radius:12px; border:1px solid #e0e0e0;
+        font-size:14px; outline:none; background:#fafafa;
+        transition:0.2s;">
+
+    <input name="phone" placeholder="Phone Number" required
+        style="padding:14px 16px; border-radius:12px; border:1px solid #e0e0e0;
+        font-size:14px; outline:none; background:#fafafa;
+        transition:0.2s;">
+
+    <input name="address" placeholder="Address" required
+        style="padding:14px 16px; border-radius:12px; border:1px solid #e0e0e0;
+        font-size:14px; outline:none; background:#fafafa;
+        transition:0.2s;">
+
+</div>
+
+            <button type="submit"
+    style="
+        margin-top:18px;
+        width:100%;
+        padding:16px;
+        border:none;
+        border-radius:14px;
+        background:linear-gradient(90deg, #ff4d5a, #ff6a3d);
+        color:white;
+        font-size:16px;
+        font-weight:600;
+        cursor:pointer;
+    ">
+    Continue
+</button>
+
+        </form>
+    </div>
+</div>
+
+<button class="proceed" onclick="proceed()">Proceed</button>
+
+<script>
+let price = 0;
+let seats = 1;
+let standName = "";
+
+function selectPrice(p, el, name) {
+    price = p;
+    standName = name;
+
+    document.querySelectorAll(".price-btn").forEach(btn => btn.classList.remove("active"));
+    el.classList.add("active");
+
+    update();
+}
+
+function changeSeat(val) {
+    seats += val;
+    if (seats < 1) seats = 1;
+
+    document.getElementById("seat").innerText = seats;
+    update();
+}
+
+function update() {
+    document.getElementById("summary").innerText =
+        "Seats: " + seats + " | Price: ₹" + price + " | Total: ₹" + (price * seats);
+}
+
+function proceed() {
+    if (price === 0) {
+        alert("Select ticket first");
+        return;
+    }
+
+    document.getElementById("popup").style.display = "block";
+
+    document.getElementById("standInput").value = standName;
+    document.getElementById("priceInput").value = price;
+    document.getElementById("seatInput").value = seats;
+}
+</script>
+
+</body>
+</html>

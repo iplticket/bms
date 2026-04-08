@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body {
+    font-family: sans-serif;
+    background: #f2f2f2;
+    padding: 20px;
+}
+
+input, button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+button {
+    background: linear-gradient(90deg, #ff4d5a, #ff6a3d);
+    color: white;
+    border: none;
+}
+</style>
+</head>
+<body>
+
+<h2>Add Match</h2>
+
+<form method="POST">
+
+    <input type="text" name="team1" placeholder="Team 1 Name" required>
+    <input type="text" name="team2" placeholder="Team 2 Name" required>
+
+    <input type="text" name="team1_logo" placeholder="/static/images/team1.png" required>
+    <input type="text" name="team2_logo" placeholder="/static/images/team2.png" required>
+
+    <input type="text" name="date" placeholder="07 Apr" required>
+    <input type="text" name="time" placeholder="7:00 PM" required>
+
+    <input type="text" name="stadium" placeholder="Stadium Name" required>
+    <input type="text" name="city" placeholder="City" required>
+
+    <input type="text" name="stadium_image" placeholder="/static/images/stadium.jpg" required>
+
+    <button type="submit">Add Match</button>
+
+</form>
+
+<h3>Add Stand</h3>
+
+<form action="/add-stand" method="POST">
+    <input name="match_id" placeholder="Match ID" required>
+    <input name="name" placeholder="Stand Name (VIP)" required>
+    <input name="price" placeholder="Price" required>
+    <button>Add Stand</button>
+</form>
+
+<h2 style="margin-top:20px; font-family:sans-serif;">All Matches</h2>
+
+{% for match in matches %}
+<div style="
+    background:white;
+    padding:16px;
+    margin:14px 0;
+    border-radius:14px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.08);
+    font-family:sans-serif;
+">
+
+    <!-- MATCH INFO -->
+    <div style="font-size:16px; font-weight:600; margin-bottom:6px;">
+        {{ match.team1 }} vs {{ match.team2 }}
+    </div>
+
+    <div style="color:#666; font-size:13px;">
+        📅 {{ match.date }} | ⏰ {{ match.time }}
+    </div>
+
+    <!-- DELETE MATCH BUTTON -->
+    <div style="margin-top:12px;">
+        <a href="/delete-match/{{ match.id }}" 
+           onclick="return confirm('Delete this match and all its stands?')">
+            <button style="
+                background:#ff4d5a;
+                color:white;
+                border:none;
+                padding:8px 14px;
+                border-radius:8px;
+                font-size:13px;
+                cursor:pointer;
+            ">
+                Delete Match
+            </button>
+        </a>
+    </div>
+
+    <!-- DIVIDER -->
+    <div style="margin:14px 0; height:1px; background:#eee;"></div>
+
+    <!-- STANDS TITLE -->
+    <div style="font-weight:600; margin-bottom:6px;">
+        Stands
+    </div>
+
+    <!-- STANDS LIST -->
+    {% for stand in stands if stand.match_id == match.id %}
+    <div style="
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        background:#fafafa;
+        padding:8px 10px;
+        border-radius:8px;
+        margin-bottom:6px;
+    ">
+
+        <div style="font-size:14px;">
+            {{ stand.name }} - ₹{{ stand.price }}
+        </div>
+
+        <a href="/delete-stand/{{ stand.id }}" 
+           onclick="return confirm('Delete this stand?')">
+            <button style="
+                background:#222;
+                color:white;
+                border:none;
+                padding:5px 10px;
+                border-radius:6px;
+                font-size:12px;
+                cursor:pointer;
+            ">
+                Delete
+            </button>
+        </a>
+
+    </div>
+    {% endfor %}
+
+</div>
+{% endfor %}
+
+<br>
+<a href="/admin/logout">Logout</a>
+
+</body>
+</html>

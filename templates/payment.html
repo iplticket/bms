@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    margin: 0;
+    font-family: -apple-system, sans-serif;
+    background: #f4f4f4;
+}
+
+.container {
+    padding: 16px;
+}
+
+.qr-box {
+    background: white;
+    padding: 20px;
+    border-radius: 16px;
+    text-align: center;
+}
+
+.qr-box img {
+    width: 220px;
+}
+
+.timer {
+    margin-top: 10px;
+    color: red;
+    font-weight: bold;
+}
+
+.upi-box {
+    margin-top: 12px;
+    background: #eee;
+    padding: 10px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.copy-btn {
+    background: black;
+    color: white;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 6px;
+}
+
+.price-box {
+    background: white;
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 16px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.input-box {
+    background: white;
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 16px;
+}
+
+.input-box input {
+    width: 100%;
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+}
+
+.pay-btn {
+    margin-top: 20px;
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(90deg, #ff4d5a, #ff6a3d);
+    color: white;
+    font-size: 16px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- QR -->
+    <div class="qr-box">
+        <img id="qr" src="">
+
+        <div class="timer" id="timer">
+            Time left: 10:00
+        </div>
+
+        <div class="upi-box">
+            <span id="upiText">yourupi@upi</span>
+            <button class="copy-btn" onclick="copyUPI()">Copy</button>
+        </div>
+    </div>
+
+    <!-- TOTAL -->
+    <div class="price-box">
+        Total Amount: ₹{{ total or 0 }}
+    </div>
+
+    <!-- TRANSACTION -->
+    <div class="input-box">
+        <input type="text" id="txn" placeholder="Enter Transaction ID">
+    </div>
+
+    <button class="pay-btn" onclick="sendWhatsApp()">
+        Confirm Payment
+    </button>
+
+</div>
+
+<script>
+// CONFIG
+let upi = "kumari6262@fam";   // 🔥 CHANGE THIS
+let name = "kumari";     // 🔥 CHANGE THIS
+let amount = "{{ total or 0 }}";
+
+// GENERATE QR
+let upiLink = "upi://pay?pa=" + upi + "&pn=" + name + "&am=" + amount + "&cu=INR";
+
+document.getElementById("qr").src =
+    "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=" + encodeURIComponent(upiLink);
+
+// COPY UPI
+function copyUPI() {
+    navigator.clipboard.writeText(upi);
+    alert("UPI ID copied!");
+}
+
+// TIMER
+let time = 600;
+
+let timerInterval = setInterval(() => {
+    let min = Math.floor(time / 60);
+    let sec = time % 60;
+
+    document.getElementById("timer").innerText =
+        "Time left: " + min + ":" + (sec < 10 ? "0" : "") + sec;
+
+    time--;
+
+    if (time < 0) {
+        clearInterval(timerInterval);
+        document.getElementById("timer").innerText = "Session Expired";
+    }
+}, 1000);
+
+// WHATSAPP
+function sendWhatsApp() {
+
+    let txn = document.getElementById("txn").value;
+
+    if (!txn) {
+        alert("Enter transaction ID");
+        return;
+    }
+
+    let message = "🎟️ Ticket Booking\n\n" +
+        "Name: {{ booking.name if booking else '' }}\n" +
+        "Phone: {{ booking.phone if booking else '' }}\n" +
+        "Email: {{ booking.email if booking else '' }}\n" +
+        "Address: {{ booking.address if booking else '' }}\n\n" +
+
+        "Match: {{ match.team1 if match else '' }} vs {{ match.team2 if match else '' }}\n" +
+        "Stand: {{ booking.stand if booking else '' }}\n" +
+        "Seats: {{ booking.seats if booking else '' }}\n\n" +
+
+        "Total Paid: ₹{{ total or 0 }}\n" +
+        "Transaction ID: " + txn;
+
+    let phone = "917044241011"; // 🔥 CHANGE THIS
+
+    let url = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
+
+    window.location.href = url;
+}
+</script>
+
+</body>
+</html>

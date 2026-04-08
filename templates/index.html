@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f2f2f2;
+}
+
+/* 🔥 TOP IMAGE */
+.top-banner img {
+    width: 100%;
+    display: block;
+}
+
+/* 🔥 MATCH CARD */
+.match-card {
+    background: #fff;
+    margin: 14px;
+    padding: 16px;
+    border-radius: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+.match-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.date-box {
+    background: #efefef;
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+.match-number {
+    font-size: 13px;
+    color: #888;
+}
+
+/* TEAMS */
+.teams {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 18px 0;
+}
+
+.team {
+    width: 38%;
+    text-align: center;
+}
+
+.team img {
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+}
+
+.team-name {
+    margin-top: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.vs {
+    width: 42px;
+    height: 42px;
+    background: #efefef;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+}
+
+/* TIME */
+.time {
+    font-size: 14px;
+    color: #777;
+}
+
+.fast-filling {
+    color: #e60023;
+    font-weight: 600;
+    margin-top: 4px;
+}
+
+/* BUTTON */
+.book-btn {
+    margin-top: 18px;
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    color: white;
+    background: linear-gradient(90deg, #ff4d5a, #ff6a3d);
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🔥 YOUR TOP IMAGE -->
+<div class="top-banner">
+    <img src="/static/images/homepage.jpg">
+</div>
+
+<!-- 🔥 LOOP THROUGH MATCHES -->
+{% for match in matches %}
+
+<div class="match-card">
+
+    <div class="match-header">
+        <div class="date-box">{{ match.date }}</div>
+        <div class="match-number">Match {{ loop.index }}</div>
+    </div>
+
+    <div class="teams">
+
+        <div class="team">
+            <img src="{{ match.team1_logo }}">
+            <div class="team-name">{{ match.team1 }}</div>
+        </div>
+
+        <div class="vs">VS</div>
+
+        <div class="team">
+            <img src="{{ match.team2_logo }}">
+            <div class="team-name">{{ match.team2 }}</div>
+        </div>
+
+    </div>
+
+    <div class="time">{{ match.time }}</div>
+    <div class="fast-filling">Fast Filling</div>
+
+    <button class="book-btn" onclick="goToBooking({{ match.id }})">
+        Book Now →
+    </button>
+
+</div>
+
+{% endfor %}
+
+<script>
+function goToBooking(matchId) {
+    window.location.href = "/stands/" + matchId;
+}
+</script>
+
+</body>
+</html>
