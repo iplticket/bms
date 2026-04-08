@@ -51,7 +51,14 @@ button {
 <h3>Add Stand</h3>
 
 <form action="/add-stand" method="POST">
-    <input name="match_id" placeholder="Match ID" required>
+    <select name="match_id" required style="width:100%; padding:12px; margin-top:10px; border-radius:8px;">
+    <option value="">Select Match</option>
+    {% for match in matches %}
+        <option value="{{ match.id }}">
+            {{ match.team1 }} vs {{ match.team2 }}
+        </option>
+    {% endfor %}
+</select>
     <input name="name" placeholder="Stand Name (VIP)" required>
     <input name="price" placeholder="Price" required>
     <button>Add Stand</button>
