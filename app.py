@@ -6,25 +6,32 @@ import os
 app = Flask(__name__)
 app.secret_key = "secret123"
 
-# 🔌 PostgreSQL connection
+
+# 🔌 DB CONNECTION
 def get_db_connection():
-    conn = psycopg2.connect(
+    return psycopg2.connect(
         os.environ.get("DATABASE_URL"),
-        cursor_factory=psycopg2.extras.RealDictCursor
+        cursor_factory=psycopg2.extras.RealDictCursor,
+        connect_timeout=5
     )
-    return conn
 
 
 # 🏠 HOME
 @app.route("/")
 def home():
-    conn = get_db_connection()
-    cur = conn.cursor()
+    try:
+        conn = get_db_connection()
+        cur = conn.cursor()
 
-    cur.execute("SELECT * FROM matches")
-    matches = cur.fetchall()
+        cur.execute("SELECT * FROM matches ORDER BY id DESC")
+        matches = cur.fetchall()
 
-    conn.close()
+        cur.close()
+        conn.close()
+    except Exception as e:
+        print("HOME ERROR:", e)
+        matches = []
+
     return render_template("index.html", matches=matches)
 
 
@@ -47,32 +54,40 @@ def admin_dashboard():
     conn = get_db_connection()
     cur = conn.cursor()
 
+    # ➕ ADD MATCH
     if request.method == "POST":
-        cur.execute("""
-            INSERT INTO matches 
-            (team1, team2, team1_logo, team2_logo, date, time, stadium, city, stadium_image)
-            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)
-        """, (
-            request.form["team1"],
-            request.form["team2"],
-            request.form["team1_logo"],
-            request.form["team2_logo"],
-            request.form["date"],
-            request.form["time"],
-            request.form["stadium"],
-            request.form["city"],
-            request.form["stadium_image"]
-        ))
-        conn.commit()
+        try:
+            cur.execute("""
+                INSERT INTO matches 
+                (team1, team2, team1_logo, team2_logo, date, time, stadium, city, stadium_image)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)
+            """, (
+                request.form["team1"],
+                request.form["team2"],
+                request.form["team1_logo"],
+                request.form["team2_logo"],
+                request.form["date"],
+                request.form["time"],
+                request.form["stadium"],
+                request.form["city"],
+                request.form["stadium_image"]
+            ))
+            conn.commit()
+        except Exception as e:
+            print("ADD MATCH ERROR:", e)
+
         return redirect("/admin")
 
-    cur.execute("SELECT * FROM matches")
+    # 📥 FETCH DATA
+    cur.execute("SELECT * FROM matches ORDER BY id DESC")
     matches = cur.fetchall()
 
     cur.execute("SELECT * FROM stands")
     stands = cur.fetchall()
 
+    cur.close()
     conn.close()
+
     return render_template("admin_dashboard.html", matches=matches, stands=stands)
 
 
@@ -82,43 +97,44 @@ def add_stand():
     conn = get_db_connection()
     cur = conn.cursor()
 
-    match_id = request.form.get("match_id")
-    name = request.form.get("name")
-    price = request.form.get("price")
-
-    # 🛑 Basic validation
-    if not match_id or not name or not price:
-        return "❌ Missing data"
-
     try:
+        match_id = int(request.form.get("match_id"))
+        name = request.form.get("name")
+        price = int(request.form.get("price"))
+
         cur.execute(
             "INSERT INTO stands (match_id, name, price) VALUES (%s,%s,%s)",
-            (int(match_id), name, int(price))
+            (match_id, name, price)
         )
         conn.commit()
-    except Exception as e:
-        print("ERROR:", e)  # 👈 shows in Render logs
-        return "❌ Error adding stand"
 
+    except Exception as e:
+        print("ADD STAND ERROR:", e)
+
+    cur.close()
     conn.close()
+
     return redirect("/admin")
 
+
+# 🎫 STANDS PAGE
 @app.route("/stands/<int:match_id>")
 def stands(match_id):
     conn = get_db_connection()
     cur = conn.cursor()
 
-    # Get match
     cur.execute("SELECT * FROM matches WHERE id=%s", (match_id,))
     match = cur.fetchone()
 
     if not match:
+        cur.close()
+        conn.close()
         return "❌ Match not found"
 
-    # Get stands
     cur.execute("SELECT * FROM stands WHERE match_id=%s", (match_id,))
     stands = cur.fetchall()
 
+    cur.close()
     conn.close()
 
     return render_template("stands.html", match=match, stands=stands)
@@ -130,33 +146,42 @@ def save_booking():
     conn = get_db_connection()
     cur = conn.cursor()
 
-    price = int(request.form["price"])
-    seats = int(request.form["seats"])
-    total = price * seats
+    try:
+        match_id = int(request.form["match_id"])
+        price = int(request.form["price"])
+        seats = int(request.form["seats"])
+        total = price * seats
 
-    cur.execute("""
-        INSERT INTO bookings 
-        (match_id, stand, price, seats, name, email, phone, address)
-        VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
-    """, (
-        request.form["match_id"],
-        request.form["stand"],
-        price,
-        seats,
-        request.form["name"],
-        request.form["email"],
-        request.form["phone"],
-        request.form["address"]
-    ))
+        cur.execute("""
+            INSERT INTO bookings 
+            (match_id, stand, price, seats, name, email, phone, address)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
+        """, (
+            match_id,
+            request.form["stand"],
+            price,
+            seats,
+            request.form["name"],
+            request.form["email"],
+            request.form["phone"],
+            request.form["address"]
+        ))
 
-    conn.commit()
+        conn.commit()
 
-    cur.execute("SELECT * FROM bookings ORDER BY id DESC LIMIT 1")
-    booking = cur.fetchone()
+        cur.execute("SELECT * FROM bookings ORDER BY id DESC LIMIT 1")
+        booking = cur.fetchone()
 
-    cur.execute("SELECT * FROM matches WHERE id=%s", (request.form["match_id"],))
-    match = cur.fetchone()
+        cur.execute("SELECT * FROM matches WHERE id=%s", (match_id,))
+        match = cur.fetchone()
 
+    except Exception as e:
+        print("BOOKING ERROR:", e)
+        booking = None
+        match = None
+        total = 0
+
+    cur.close()
     conn.close()
 
     return render_template("payment.html", booking=booking, match=match, total=total)
@@ -172,6 +197,8 @@ def delete_match(id):
     cur.execute("DELETE FROM matches WHERE id=%s", (id,))
 
     conn.commit()
+
+    cur.close()
     conn.close()
 
     return redirect("/admin")
@@ -186,6 +213,8 @@ def delete_stand(id):
     cur.execute("DELETE FROM stands WHERE id=%s", (id,))
 
     conn.commit()
+
+    cur.close()
     conn.close()
 
     return redirect("/admin")
@@ -197,5 +226,7 @@ def logout():
     session.clear()
     return redirect("/")
 
+
+# ▶️ RUN (LOCAL ONLY)
 if __name__ == "__main__":
     app.run(debug=True)
