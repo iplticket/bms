@@ -82,35 +82,26 @@ def add_stand():
     conn = get_db_connection()
     cur = conn.cursor()
 
-    cur.execute(
-        "INSERT INTO stands (match_id, name, price) VALUES (%s,%s,%s)",
-        (
-            request.form["match_id"],
-            request.form["name"],
-            request.form["price"]
+    match_id = request.form.get("match_id")
+    name = request.form.get("name")
+    price = request.form.get("price")
+
+    # 🛑 Basic validation
+    if not match_id or not name or not price:
+        return "❌ Missing data"
+
+    try:
+        cur.execute(
+            "INSERT INTO stands (match_id, name, price) VALUES (%s,%s,%s)",
+            (int(match_id), name, int(price))
         )
-    )
-    conn.commit()
-    conn.close()
+        conn.commit()
+    except Exception as e:
+        print("ERROR:", e)  # 👈 shows in Render logs
+        return "❌ Error adding stand"
 
+    conn.close()
     return redirect("/admin")
-
-
-# 🎫 STANDS PAGE
-@app.route("/stands/<int:match_id>")
-def stands(match_id):
-    conn = get_db_connection()
-    cur = conn.cursor()
-
-    cur.execute("SELECT * FROM matches WHERE id=%s", (match_id,))
-    match = cur.fetchone()
-
-    cur.execute("SELECT * FROM stands WHERE match_id=%s", (match_id,))
-    stands = cur.fetchall()
-
-    conn.close()
-
-    return render_template("stands.html", match=match, stands=stands)
 
 
 # 💾 SAVE BOOKING
