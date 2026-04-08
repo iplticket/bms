@@ -103,6 +103,26 @@ def add_stand():
     conn.close()
     return redirect("/admin")
 
+@app.route("/stands/<int:match_id>")
+def stands(match_id):
+    conn = get_db_connection()
+    cur = conn.cursor()
+
+    # Get match
+    cur.execute("SELECT * FROM matches WHERE id=%s", (match_id,))
+    match = cur.fetchone()
+
+    if not match:
+        return "❌ Match not found"
+
+    # Get stands
+    cur.execute("SELECT * FROM stands WHERE match_id=%s", (match_id,))
+    stands = cur.fetchall()
+
+    conn.close()
+
+    return render_template("stands.html", match=match, stands=stands)
+
 
 # 💾 SAVE BOOKING
 @app.route("/save-booking", methods=["POST"])
