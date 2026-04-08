@@ -197,58 +197,5 @@ def logout():
     session.clear()
     return redirect("/")
 
-# 🧱 INIT DATABASE (RUN ONCE)
-@app.route("/init-db")
-def init_db():
-    conn = get_db_connection()
-    cur = conn.cursor()
-
-    # MATCHES TABLE
-    cur.execute("""
-    CREATE TABLE IF NOT EXISTS matches (
-        id SERIAL PRIMARY KEY,
-        team1 TEXT,
-        team2 TEXT,
-        team1_logo TEXT,
-        team2_logo TEXT,
-        date TEXT,
-        time TEXT,
-        stadium TEXT,
-        city TEXT,
-        stadium_image TEXT
-    );
-    """)
-
-    # STANDS TABLE
-    cur.execute("""
-    CREATE TABLE IF NOT EXISTS stands (
-        id SERIAL PRIMARY KEY,
-        match_id INTEGER,
-        name TEXT,
-        price INTEGER
-    );
-    """)
-
-    # BOOKINGS TABLE (you forgot this earlier ⚠️)
-    cur.execute("""
-    CREATE TABLE IF NOT EXISTS bookings (
-        id SERIAL PRIMARY KEY,
-        match_id INTEGER,
-        stand TEXT,
-        price INTEGER,
-        seats INTEGER,
-        name TEXT,
-        email TEXT,
-        phone TEXT,
-        address TEXT
-    );
-    """)
-
-    conn.commit()
-    conn.close()
-
-    return "✅ Tables created successfully!"
-
-
 if __name__ == "__main__":
     app.run(debug=True)
