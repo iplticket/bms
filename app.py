@@ -1,8 +1,7 @@
-from flask import Flask, render_template, request, redirect, session
+from flask import Flask, render_template, request, redirect, session, Response
 import psycopg2
 import psycopg2.extras
 import os
-import Response
 
 app = Flask(__name__)
 app.secret_key = "secret123"
