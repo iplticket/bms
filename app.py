@@ -2,6 +2,7 @@ from flask import Flask, render_template, request, redirect, session
 import psycopg2
 import psycopg2.extras
 import os
+import Response
 
 app = Flask(__name__)
 app.secret_key = "secret123"
@@ -15,10 +16,10 @@ def get_db_connection():
         connect_timeout=5
     )
 
-@app.route('/loaderio-278f5e65ebc48061ee008a72455b74e8.txt')
+@app.route('/loaderio-64d09bde1154b68f04aa00c6fd8ab7f0.txt')
 def loaderio_verification():
     return Response(
-        "loaderio-278f5e65ebc48061ee008a72455b74e8",
+        "loaderio-64d09bde1154b68f04aa00c6fd8ab7f0",
         mimetype='text/plain'
     )
     
