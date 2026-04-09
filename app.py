@@ -15,7 +15,13 @@ def get_db_connection():
         connect_timeout=5
     )
 
-
+@app.route('/loaderio-278f5e65ebc48061ee008a72455b74e8.txt')
+def loaderio_verification():
+    return Response(
+        "loaderio-278f5e65ebc48061ee008a72455b74e8",
+        mimetype='text/plain'
+    )
+    
 # 🏠 HOME
 @app.route("/")
 def home():
