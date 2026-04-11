@@ -45,7 +45,7 @@ def home():
 @app.route("/admin/login", methods=["GET", "POST"])
 def admin_login():
     if request.method == "POST":
-        if request.form["username"] == "admin" and request.form["password"] == "admin123":
+        if request.form["username"] == "lucifer" and request.form["password"] == "karan9922!@":
             session["admin"] = True
             return redirect("/admin")
     return render_template("admin_login.html")
